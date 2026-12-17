@@ -1,4 +1,4 @@
-![Make yourself at home: one key, 14.8 million accounts, one very empty kettle](make-yourself-at-home.svg)
+![Turn off the lights. — Which house? — Surprise me.](which-house.png)
 
 # Make Yourself At Home
 ## One hard-coded secret inside the Govee Home app signed every user's session. 37 findings, 14.8M accounts, 37.6M devices — and one empty kettle.
