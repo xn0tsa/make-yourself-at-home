@@ -10,7 +10,7 @@
 
 **Research Type:** Independent. The initial pointer came from **Mei Danowski ([Natto Thoughts](https://nattothoughts.com))**: a contact of theirs had bought a Govee light bulb and found the control app's data collection suspicious. No client, no engagement letter — I registered my own accounts, bought nothing I didn't need, and kept every measurement rate-limited and minimal. Identifiers of third-party accounts encountered during testing are redacted in this writeup.
 
-**Evidence Sources:** Static analysis of the Govee Home Android app, version 7.6.21 (51,611 classes after unpacking a protected multi-dex). API testing against the production backend and the device messaging layer. Device-side verification on real hardware, by reading each device's own state back. Remote control of a Govee Smart Water Timer owned by a second consenting journalist. Kettle safety testing (October 12, 2026): 18 remote dry-boil cycles against a collaborating journalist's own Smart Kettle Pro (H717A) — outdoors, camera-supervised, automatic 90-second kill-switch, full per-cycle telemetry delivered to the vendor.
+**Evidence Sources:** Static analysis of the Govee Home Android app, version 7.6.21 (51,611 classes after unpacking a protected multi-dex). API testing against the production backend and the device messaging layer. Device-side verification on real hardware, by reading each device's own state back. Remote control of a Govee Smart Water Timer owned by a second consenting journalist (Sean Hollister). Kettle safety testing (October 12, 2026): 18 remote dry-boil cycles against a collaborating journalist's own Smart Kettle Pro (H717A) — outdoors, camera-supervised, automatic 90-second kill-switch, full per-cycle telemetry delivered to the vendor.
 
 **How to read this:** every finding described here is one Govee has confirmed as resolved in its remediation tracker — two fixes re-tested by me, the rest taken on Govee's written status. This writeup deliberately carries no proof-of-concept code, no interface paths or parameters, no keys and no personal data. The consolidated table is in [FINDINGS.md](FINDINGS.md), and the same story without the jargon is in [EXPLAINED.md](EXPLAINED.md).
 
@@ -109,7 +109,7 @@ Measured impact (controlled, evidence on file):
 - 87/293 devices across a 100-account sample exposed a LAN control key
 - 2 real devices of a third-party account re-shared to my account, live telemetry intercepted (RGB state changes, firmware versions), one automation deleted, one GPS home location recovered — all with two test accounts and one forged token
 - The official app's control channel reproduced on real hardware — a wall of lights inside a consenting journalist's home — on/off, color, brightness, each confirmed by reading the device's own state back
-- A Govee Smart Water Timer belonging to a second consenting journalist, controlled remotely on the same command path
+- A Govee Smart Water Timer belonging to a second consenting journalist (Sean Hollister), controlled remotely on the same command path
 - A server-side automation planted with a forged token turned a light off at 02:54, on the minute, with no attacker connected
 - A Smart Kettle Pro (H717A) switched on remotely while empty, 18 times on command: in **8 of 18 cycles (44%)** it was still on past the 90-second bound and was stopped by my own kill-switch rather than by the kettle, and the WiFi module stopped answering twice in or right after those phases — removing the remote OFF exactly when it was needed. What that does and does not establish is in the kettle chapter.
 
@@ -229,13 +229,15 @@ Off. On. A color — the wall went **blue**. Brightness down, brightness up. Eac
 
 If "presence inference" in the table above felt abstract, it looked like this: a status line every twenty seconds or so, telling whoever cared to listen what the devices in a real home were doing.
 
+The wall takes text as well. I gave it three words: **I SEE YOU**.
+
 Nothing about that evening required the wall's owner to do anything, or notice anything.
 
 ## The Tap
 
 The wall was the show. The tap was the part that made me sit back.
 
-A second journalist, a colleague of the first, had agreed to the same kind of test. His device was a **Govee Smart Water Timer** — the small gadget that screws onto an outdoor faucet and opens the water on a schedule. Same laptop, same requests the official app sends, nothing installed on the device. I sent the command. The tap took it.
+A second journalist, **Sean Hollister** — a colleague of the first — had agreed to the same kind of test. His device was a **Govee Smart Water Timer** — the small gadget that screws onto an outdoor faucet and opens the water on a schedule. Same laptop, same requests the official app sends, nothing installed on the device. I sent the command. The tap took it.
 
 A light that obeys a stranger is a nuisance. A tap that obeys a stranger is water where nobody is watching: a hose running in a garden, a valve opened at noon on a working day, for exactly as long as nobody notices. The catalog lists **4,844 of them**.
 

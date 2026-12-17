@@ -62,9 +62,11 @@ Before the timer, there was the evening. In the house of a journalist friend who
 
 In between, the account's message feed kept up a commentary of its own: 14 status updates in five minutes, the house describing its evening to whoever was listening.
 
+Then the wall itself spelled out three words: **I SEE YOU**.
+
 ## The tap
 
-Then the same thing worked on a device that isn't a light at all. A second journalist, a colleague of the first, agreed to the test on his **Govee Smart Water Timer** — the gadget that screws onto an outdoor tap and opens the water on a schedule. Same commands as the app, from my laptop. It obeyed.
+Then the same thing worked on a device that isn't a light at all. Sean Hollister, a colleague of the first journalist, agreed to the test on his **Govee Smart Water Timer** — the gadget that screws onto an outdoor tap and opens the water on a schedule. Same commands as the app, from my laptop. It obeyed.
 
 A light that listens to a stranger is a nuisance. A tap that listens to a stranger is water where nobody is watching. There are 4,844 of them in the catalogue.
 
