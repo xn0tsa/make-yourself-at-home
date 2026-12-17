@@ -52,7 +52,7 @@ That is findings 11 to 21 in one paragraph. And since the app can do everything 
 
 The most common Govee device is a **smart bulb** — nearly 8 million of them. Then 7.5 million LED strips, 3.9 million TV backlights, 2.4 million lamps. So far, so "lighting brand".
 
-Then the catalogue keeps going: **1.55 million smart plugs** (whatever is plugged into them becomes remote-controlled too), **5.7 million sensors** reporting temperature, humidity and motion, 831,775 ceiling lights, 421,960 car lights, **282,680 heaters**, 281,833 humidifiers and dehumidifiers, 243,753 air purifiers, 117,923 fans, **82,550 kettles**, **64,560 ice makers** — and, further down the list, star projectors, aroma diffusers, a rice cooker and a smart jump rope.
+Then the catalogue keeps going: **1.55 million smart plugs** (whatever is plugged into them becomes remote-controlled too), **5.7 million sensors** reporting temperature, humidity and motion, 831,775 ceiling lights, 421,960 car lights, **282,680 heaters**, 281,833 humidifiers and dehumidifiers, 243,753 air purifiers, 117,923 fans, **82,550 kettles**, **64,560 ice makers**, **4,844 smart water timers** — and, further down the list, star projectors, aroma diffusers, a rice cooker and a smart jump rope.
 
 All of it answers to the same cloud, the same app, and until November 5 the same stamp. **865,566 accounts** own at least one machine that heats, boils, humidifies, purifies, ventilates or freezes. The bulb is the prank. The kettle is the problem.
 
@@ -61,6 +61,12 @@ All of it answers to the same cloud, the same app, and until November 5 the same
 Before the timer, there was the evening. In the house of a journalist friend who had agreed to the test — she was watching on her own camera — I sent the app's own commands from a laptop: off, on, a colour. The lights on the wall went **blue**. Brightness up, brightness down. After each command the light reported its own state back: the device itself saying which colour it was showing. Nothing was installed on the lights. They were taking orders from the cloud, as designed, from someone the cloud had no reason to trust.
 
 In between, the account's message feed kept up a commentary of its own: 14 status updates in five minutes, the house describing its evening to whoever was listening.
+
+## The tap
+
+Then the same thing worked on a device that isn't a light at all. A second journalist, a colleague of the first, agreed to the test on his **Govee Smart Water Timer** — the gadget that screws onto an outdoor tap and opens the water on a schedule. Same commands as the app, from my laptop. It obeyed.
+
+A light that listens to a stranger is a nuisance. A tap that listens to a stranger is water where nobody is watching. There are 4,844 of them in the catalogue.
 
 ## 02:54
 
@@ -108,6 +114,7 @@ Worth saying too: the parts of their system that *were* built carefully held. Th
 - **Automations:** delete any you didn't create.
 - **Alexa, Google, IFTTT:** unlink the ones you don't use.
 - **Your email:** use a unique address for the account.
+- **A Govee Smart Water Timer:** check its schedules and who it's shared with. A valve that opens on command is worth the ten seconds.
 - **A GoveeLife kettle:** don't leave it empty, plugged in and connected while you're out. Unplug it when you leave. A kettle gains nothing from being reachable.
 
 ## Where's the technical version?
