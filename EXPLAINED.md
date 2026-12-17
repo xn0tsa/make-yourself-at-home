@@ -48,6 +48,20 @@ Picture a hotel where the desk clerk never compares your key to the room number.
 
 That is findings 11 to 21 in one paragraph. And since the app can do everything a lamp can do, so could the note: on, off, colour, brightness, and — on the light walls — write whatever text you like across somebody's living room.
 
+## It isn't just light strips
+
+The most common Govee device is a **smart bulb** — nearly 8 million of them. Then 7.5 million LED strips, 3.9 million TV backlights, 2.4 million lamps. So far, so "lighting brand".
+
+Then the catalogue keeps going: **1.55 million smart plugs** (whatever is plugged into them becomes remote-controlled too), **5.7 million sensors** reporting temperature, humidity and motion, 831,775 ceiling lights, 421,960 car lights, **282,680 heaters**, 281,833 humidifiers and dehumidifiers, 243,753 air purifiers, 117,923 fans, **82,550 kettles**, **64,560 ice makers** — and, further down the list, star projectors, aroma diffusers, a rice cooker and a smart jump rope.
+
+All of it answers to the same cloud, the same app, and until November 5 the same stamp. **865,566 accounts** own at least one machine that heats, boils, humidifies, purifies, ventilates or freezes. The bulb is the prank. The kettle is the problem.
+
+## The night of the wall
+
+Before the timer, there was the evening. In the house of a journalist friend who had agreed to the test — she was watching on her own camera — I sent the app's own commands from a laptop: off, on, a colour. The lights on the wall went **blue**. Brightness up, brightness down. After each command the light reported its own state back: the device itself saying which colour it was showing. Nothing was installed on the lights. They were taking orders from the cloud, as designed, from someone the cloud had no reason to trust.
+
+In between, the account's message feed kept up a commentary of its own: 14 status updates in five minutes, the house describing its evening to whoever was listening.
+
 ## 02:54
 
 I wanted to know whether this stayed on paper or actually moved hardware. So, on a lamp that is mine, I planted a timer in Govee's own cloud scheduler: *switch this lamp off at 02:54*.

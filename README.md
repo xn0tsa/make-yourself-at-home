@@ -23,8 +23,10 @@
 | Accounts in the directory | **14,785,821** |
 | Email addresses | **14,717,230** |
 | Devices behind one control plane | **37,614,802** |
-| …of which kettles | **67,547** |
-| …of which heaters | **300,570** |
+| Different products among them | **629** |
+| …of which kettles | **82,550** |
+| …of which heaters | **282,680** |
+| Accounts with a machine that heats, boils, humidifies, purifies, ventilates or freezes | **865,566** |
 | Accounts whose home coordinates were stored | **399,025** |
 | Secrets standing between a stranger and every account | **1** (it shipped inside the app) |
 | Wrong password-reset codes accepted on my own account | **9,801** |
@@ -33,7 +35,7 @@
 | Findings | **37, plus 1 safety issue** |
 | Bounty, paid | **$26,900** |
 
-Directory and device counts are frozen at 2026-10-03; the coordinate count is from the scan completed on 2026-10-06. Details in the chapters and in the footnote.
+Directory and device counts are frozen at 2026-10-03; the coordinate count is from the scan completed on 2026-10-06; the per-product counts were recounted on 2026-12-17. Details in the chapters and in the footnote.
 
 ## Six Sentences, None of Them Comforting
 
@@ -42,7 +44,7 @@ Directory and device counts are frozen at 2026-10-03; the coordinate count is fr
 3. The password-reset code was four digits, and the reset path had no attempt lockout: **9,801 wrong codes in my controlled test, zero throttling** — a second way into any account whose email address you know, no token needed.
 4. An email-to-account directory scan enumerated **14,785,821 unique accountIds and 14,717,230 real email addresses (frozen 2026-10-03)** through a single IDOR on a data-export function.
 5. Server-side, **resources were addressed by trust**: the backend took the account ID from the token and never compared it with the owner of the resource — device inventories (down to a **local-network control key** on 87 of 293 devices in a 100-account sample), automations, room layouts, sensor histories, and the **home coordinates of 399,025 accounts**.
-6. The attack surface is not "smart lights." Counting the device inventory of those accounts: **37,614,802 bound devices across 629 distinct SKUs** — including **300,570 heaters** (15,136 of them named "Water Heater"), **67,547 kettles**, **223,118 humidifiers** and **55,507 ice makers**. The control plane is uniform, so finding 11 doesn't switch off a stranger's LED strip: it can **bring a kettle to boil in an empty house, run a space heater unattended, and write arbitrary text across a victim's living-room wall**. 2,247,534 accounts own at least one GoveeLife appliance.
+6. The attack surface is not "smart lights." Those accounts own **37,614,802 devices across 629 different products** — 7.97 million smart bulbs and 7.46 million LED strips, but also **1.55 million smart plugs, 282,680 heaters, 82,550 kettles, 243,753 air purifiers, 117,923 fans and 64,560 ice makers**. The control plane is uniform, so finding 11 doesn't switch off a stranger's LED strip: it can **bring a kettle to boil in an empty house, run a space heater unattended, and write arbitrary text across a victim's living-room wall**. 865,566 accounts own at least one machine that heats, boils, humidifies, purifies, ventilates or freezes.
 
 ---
 
@@ -56,15 +58,16 @@ Directory and device counts are frozen at 2026-10-03; the coordinate count is fr
 6. [Finding 3 — The OAuth Turnstile That Wasn't](#finding-3--the-oauth-turnstile-that-wasnt)
 7. [Finding 4 — Persistence: Real Tokens for Fake Sessions](#finding-4--persistence-real-tokens-for-fake-sessions)
 8. [Findings 11–21 — Your Devices, My Living Room](#findings-1121--your-devices-my-living-room)
-9. [Finding 22 — Where You Live](#finding-22--where-you-live)
-10. [Finding 23 — A Directory of 14.8 Million People](#finding-23--a-directory-of-148-million-people)
-11. [Finding 17 — 02:54](#finding-17--0254)
-12. [Finding 38 — The Kettle That Wouldn't Stay Off](#finding-38--the-kettle-that-wouldnt-stay-off)
-13. [Everything Else](#everything-else)
-14. [What Govee Got Right](#what-govee-got-right)
-15. [The Pattern, Not The Bugs](#the-pattern-not-the-bugs)
-16. [Disclosure Timeline](#disclosure-timeline)
-17. [If You Own Govee Devices](#if-you-own-govee-devices)
+9. [The Wall That Answered](#the-wall-that-answered)
+10. [Finding 22 — Where You Live](#finding-22--where-you-live)
+11. [Finding 23 — A Directory of 14.8 Million People](#finding-23--a-directory-of-148-million-people)
+12. [Finding 17 — 02:54](#finding-17--0254)
+13. [Finding 38 — The Kettle That Wouldn't Stay Off](#finding-38--the-kettle-that-wouldnt-stay-off)
+14. [Everything Else](#everything-else)
+15. [What Govee Got Right](#what-govee-got-right)
+16. [The Pattern, Not The Bugs](#the-pattern-not-the-bugs)
+17. [Disclosure Timeline](#disclosure-timeline)
+18. [If You Own Govee Devices](#if-you-own-govee-devices)
 
 ---
 
@@ -88,7 +91,7 @@ Before any of that, though, there was the app itself. Govee ships with a commerc
 
 ## Executive Summary
 
-Govee is a consumer IoT company, the brand behind a lot of Amazon best-seller badges in smart lighting. Two brands share one cloud: **Govee** (TV backlights, strips, neon rope, string and curtain lights, floor lamps, party speakers, Glide wall panels) and **GoveeLife** (electric kettles, space heaters, humidifiers, ice makers, air quality devices, thermo-hygrometers). Counted from the frozen scan state of 2026-10-03: **14,785,821 unique accountIds, 14,717,230 unique emails, 37,614,802 bound devices across 629 SKUs** — 7,272,619 environmental sensors, 3,316,092 GoveeLife appliances, and the safety-relevant tail: **300,570 heaters, 223,118 humidifiers, 67,547 kettles, 55,507 ice makers**. Every one of them behind the same control plane, behind the same app, behind the same key. The mobile app `Govee Home` fronts an AWS-hosted backend: an API layer for the app, an AWS IoT MQTT broker for device control, OAuth glue for Alexa/Google/IFTTT, and a developer API with its own broker.
+Govee is a consumer IoT company, the brand behind a lot of Amazon best-seller badges in smart lighting. Two brands share one cloud: **Govee** (the bulbs, strips, backlights, lamps, wall panels, outdoor lights, plugs and sensors) and **GoveeLife** (the machines: kettles, heaters, humidifiers, air purifiers, fans, ice makers). Counted from the frozen scan state of 2026-10-03: **14,785,821 unique accountIds, 14,717,230 unique emails, 37,614,802 bound devices** — 34,085,168 of them listed with one of **629 product references**: 7,972,741 smart bulbs, 7,455,368 LED strips, 5,730,995 sensors and monitors, 3,942,946 TV backlights and light bars, and the part that does more than glow — **282,680 heaters, 281,833 humidifiers and dehumidifiers, 243,753 air purifiers, 117,923 fans, 82,550 kettles, 64,560 ice makers**. Every one of them behind the same control plane, behind the same app, behind the same key. The mobile app `Govee Home` fronts an AWS-hosted backend: an API layer for the app, an AWS IoT MQTT broker for device control, OAuth glue for Alexa/Google/IFTTT, and a developer API with its own broker.
 
 **37 findings. 11 maximal-critical, 7 critical, 11 high, 6 medium, 1 low, 1 informational — plus the kettle safety finding, graded high-to-critical.** They collapse into one story:
 
@@ -104,7 +107,7 @@ Measured impact (controlled, evidence on file):
 - Stored home coordinates — latitude, longitude, city, timezone — for 399,025 accounts (finding 22)
 - 87/293 devices across a 100-account sample exposed a LAN control key
 - 2 real devices of a third-party account re-shared to my account, live telemetry intercepted (RGB state changes, firmware versions), one automation deleted, one GPS home location recovered — all with two test accounts and one forged token
-- The official app's control channel reproduced on my own test hardware — on/off, color, brightness, state — and verified by reading the device's own state back
+- The official app's control channel reproduced on real hardware — a wall of lights inside a consenting journalist's home — on/off, color, brightness, each confirmed by reading the device's own state back
 - A server-side automation planted with a forged token turned a light off at 02:54, on the minute, with no attacker connected
 - A Smart Kettle Pro (H717A) switched on remotely while empty, 18 times on command: in **8 of 18 cycles (44%)** it was still on past the 90-second bound and was stopped by my own kill-switch rather than by the kettle, and the WiFi module stopped answering twice in or right after those phases — removing the remote OFF exactly when it was needed. What that does and does not establish is in the kettle chapter.
 
@@ -112,7 +115,7 @@ Measured impact (controlled, evidence on file):
 
 ## Background: What is Govee?
 
-**Shenzhen Intellirocks Technology Co., Ltd.** — the legal entity behind the Govee brand. Prior public record before this audit: [CVE-2024-56968](https://nvd.nist.gov/vuln/detail/cve-2024-56968) (2024, iOS insecure storage, CVSS 6.5). Smart lighting, thermo-hygrometers, ice makers, air conditioners — the Amazon-native smart-home brand. The app (`com.govee.home`) has tens of millions of installs.
+**Shenzhen Intellirocks Technology Co., Ltd.** — the legal entity behind the Govee brand. Prior public record before this audit: [CVE-2024-56968](https://nvd.nist.gov/vuln/detail/cve-2024-56968) (2024, iOS insecure storage, CVSS 6.5). Smart lighting, smart plugs, thermo-hygrometers, heaters, ice makers — the Amazon-native smart-home brand. The app (`com.govee.home`) has tens of millions of installs.
 
 Architecture, quickly: the app talks HTTPS to an API layer, with sensitive request bodies wrapped in an encryption envelope. Device control flows through AWS IoT MQTT: each account gets a certificate and key pair from the API, and its own message topics on the broker. OAuth glue connects Alexa, Google and IFTTT accounts. On paper that is a perfectly sensible diagram. The rest of this writeup is about what the diagram assumed.
 
@@ -169,26 +172,60 @@ Everything a legitimate account can do to *its own* devices, a forged-token requ
 | Device lock state | Read whether a stranger's device is locked |
 | Device removal | Permanently unbind a stranger's device — the serial is printed on its QR label |
 
-### The catalog is the blast radius
+### One Cloud, 629 Products
 
-The device types counted in the enumerated fleet tell the story better than any category list:
+Govee sells itself as a lighting brand. The inventory disagrees. The most common product on the platform is not a strip light — it is a **smart bulb** (3,625,553 of a single reference), and the catalogue runs from there to ice machines and a rice cooker. Counted on 2026-12-17, the 34,085,168 devices that carry a product reference break down across **629 products** like this:
+
+| What's on the account | Devices | Notes |
+|---|---|---|
+| Smart bulbs | **7,972,741** | 53 products |
+| LED strip lights | **7,455,368** | 120 products |
+| Sensors and monitors | **5,730,995** | thermometers, hygrometers, outdoor and motion sensors — 68 products |
+| TV backlights and light bars | **3,942,946** | 49 products |
+| Lamps | **2,393,071** | floor lamps, table lamps, uplighters |
+| String, curtain, rope and outdoor lights | **2,064,782** | 112 products, permanent outdoor lighting included |
+| Smart plugs | **1,550,115** | whatever is plugged into them inherits the same switch |
+| Ceiling lights and downlights | **831,775** | 33 products |
+| Wall panels and light walls | **467,986** | Glide, Hexa, light walls — the ones you can write on |
+| Vehicle lights | **421,960** | underglow kits included |
+| Heaters | **282,680** | space heaters, tower heaters |
+| Humidifiers and dehumidifiers | **281,833** | 13 products |
+| Air purifiers | **243,753** | one of them for pet owners |
+| Fans and ceiling fans | **117,923** | 11 products |
+| Kettles | **82,550** | five products, the Smart Kettle Pro among them |
+| Ice makers | **64,560** | nugget ice makers included |
+| Everything else | **180,130** | star projectors, aroma diffusers, a rice cooker, a smart jump rope |
+
+What that means once a stranger holds the switch:
 
 | Counted in the enumerated fleet | What remote control means |
 |---|---|
-| 3,625,548× H6008 strip + the rest of the lighting line (TV backlights, neon rope, string/curtain lights, floor lamps, **outdoor porch/lamp-post lights**) | Harassment, presence inference (on/off = someone home), "porch light off" before a break-in |
-| **Party Speaker (H6020)** | Audio playback at 3 a.m. |
-| **55,507 ice makers** (H8120 "Nugget Ice Maker Pro", H717D…) | Water appliance left running unattended |
-| **67,547 kettles** ("Smart Kettle", Kettle Pro — GoveeLife line) | A **boiling-water heating element** with keep-warm scheduling, remotely ignitable in an empty house — the classic "smart kettle fire" class |
-| **300,570 heaters** — space heaters, tower heaters, and **15,136 literally named "Water Heater"** | An unattended **heating element** on the same control plane |
-| **223,118 humidifiers** | Water + mist appliance, same control plane |
-| **7,272,619 thermo-hygro / air sensors** (H5179 & friends) | The telemetry class: continuous home-climate history, readable |
-| **Glide wall panels, Lightwall, Hexa panels** | The app's DIY mode renders **arbitrary custom text, GIFs and scenes** on the victim's wall. An attacker doesn't just flip a switch — **they can write on your living-room wall** |
+| 21.8 million bulbs, strips, TV backlights and lamps, plus 2.06 million strings, curtains and outdoor lights | Harassment, presence inference (on/off = someone home), "porch light off" before a break-in |
+| **Wall panels and light walls (467,986)** | The app's DIY mode renders **arbitrary custom text, GIFs and scenes** on the victim's wall. An attacker doesn't just flip a switch — **they can write on your living-room wall** |
+| **1,550,115 smart plugs** | Everything already plugged in — a lamp, a heater, a router — becomes remote-controlled on the same command path |
+| **64,560 ice makers** | Water appliance left running unattended |
+| **82,550 kettles** | A **boiling-water heating element** with keep-warm scheduling, remotely ignitable in an empty house — the classic "smart kettle fire" class |
+| **282,680 heaters** | An unattended **heating element** on the same control plane |
+| **281,833 humidifiers and dehumidifiers** | Water + mist appliance, same control plane |
+| **5,730,995 sensors and monitors** | The telemetry class: continuous home-climate history, readable — a running log of when somebody is home |
 
 The kettles and heaters are the reason this is a safety issue and not a prank portfolio: every one of them answers the same power command, and the command formats were served ready-made with the victim's own automations.
 
 One more thing the inventory hands out (finding 20): for every device, a **share-channel credential** — including to the device's owner, for whom it has no legitimate meaning. With the relay that shared accounts use, it is a complete control path. Turn off, turn on, set color, set brightness — on a real light, over the internet, verified by the only referee that counts, the device's own state read.
 
 The contrast worth noting: **the AWS IoT broker itself was the only component that consistently said no.** Wildcards, cross-account subscribes, shadow topics — all refused, connection dropped. The broker was configured by someone who understood MQTT ACLs. The API handing out the credentials in front of it just gave them to whoever asked.
+
+## The Wall That Answered
+
+A table of what the API hands out is one thing. A wall of lights in somebody's house doing what a stranger's laptop says is another, and on the night of October 10 I got to watch the second one.
+
+The house belonged to the collaborating journalist, who had agreed to the test and was following it on her own camera while we messaged. The lights on the wall were mine, registered to my account and shared with hers — which is exactly the arrangement the share model is built for, and exactly the arrangement finding 17 walks through. On my side: a laptop, and the same requests the official app sends. No app, no phone, no proximity, nothing installed on the lights.
+
+Off. On. A color — the wall went **blue**. Brightness down, brightness up. Each time, the light reported its own state back: not a server replying "OK", the device itself stating the color it was showing. The permanent outdoor lights still showed **red** from a command sent earlier. And between commands the account's message feed kept up a quiet commentary: 14 status messages in five minutes, the house describing its own evening to whoever was listening.
+
+If "presence inference" in the table above felt abstract, it looked like this: a status line every twenty seconds or so, telling whoever cared to listen what the devices in a real home were doing.
+
+Nothing about that evening required the wall's owner to do anything, or notice anything. And it left one inconvenience for the attacker: I had to sit at the laptop to keep control. The 02:54 chapter is about removing that too.
 
 ## Finding 22 — Where You Live
 
@@ -206,7 +243,7 @@ An API function meant to email a sensor's owner their own data export **returned
 
 That directory is the ammunition store for findings 1, 2 and 3 (forge by ID, reset by email, link by account). It converts "any account" from theory to a mailing list.
 
-Counting the device inventory of the enumerated directory (14,785,821 unique accounts): **37,614,802 bound devices across 629 distinct SKUs** — the catalog two chapters up.
+Counting the device inventory of the enumerated directory (14,785,821 unique accounts): **37,614,802 bound devices** — the catalogue above, 629 products from bulb to rice cooker.
 
 ---
 
@@ -228,7 +265,7 @@ A sibling function later showed the same automation can be fired on demand inste
 
 This is the part of the writeup where I stop being clever and start being careful.
 
-Earlier in this writeup there is a sentence about what remote control *means* — "a boiling-water heating element with keep-warm scheduling, remotely ignitable in an empty house" — and that was the one I wasn't willing to leave as a sentence. The counted fleet carries **67,547 kettles**, and the Smart Kettle Pro (H717A) is, in my assessment, the most dangerous appliance Govee sells: the cloud layer will switch it on from anywhere on Earth without asking the one question that matters — whether there is water in it.
+Earlier in this writeup there is a sentence about what remote control *means* — "a boiling-water heating element with keep-warm scheduling, remotely ignitable in an empty house" — and that was the one I wasn't willing to leave as a sentence. The counted fleet carries **82,550 kettles**, and the Smart Kettle Pro (H717A) is, in my assessment, the most dangerous appliance Govee sells: the cloud layer will switch it on from anywhere on Earth without asking the one question that matters — whether there is water in it.
 
 So on October 12 I replaced the claim with a measurement. The setup, stated in full, because it carries both the ethics and the error bars: outdoors, on a non-flammable surface; the kettle empty and never filled; **a collaborating journalist's own device, with explicit consent**, supervised through a live camera feed that both of us watched for the entire session; and a software kill-switch on my side that force-turned the kettle off the moment any dry-heating phase passed **90 seconds** without the device stopping itself. No heating phase below ran uncontrolled while the radio link was alive. The safety margin in this test was mine, not the kettle's — that distinction is the finding.
 
@@ -310,4 +347,4 @@ The token forgery was fixed on November 5 and independently verified on November
 
 ---
 
-*All directory-derived counts in this document are from the frozen scan state of **2026-10-03** (14,793,979 rows → 14,785,821 unique accounts / 14,717,230 unique emails / 37,614,802 devices); the home-coordinate count is from the scan completed on **2026-10-06** (463,099 stored locations → 399,025 accounts). Third-party identifiers in this document are redacted. Impact numbers are floor values from rate-limited, deliberately minimal measurement. No proof-of-concept code is published with this writeup.*
+*All directory-derived counts in this document are from the frozen scan state of **2026-10-03** (14,793,979 rows → 14,785,821 unique accounts / 14,717,230 unique emails / 37,614,802 devices); the home-coordinate count is from the scan completed on **2026-10-06** (463,099 stored locations → 399,025 accounts); the per-product counts were recounted on **2026-12-17** over the 34,085,168 devices that carry a product reference. Third-party identifiers in this document are redacted. Impact numbers are floor values from rate-limited, deliberately minimal measurement. No proof-of-concept code is published with this writeup.*
